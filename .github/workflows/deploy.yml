@@ -2,38 +2,50 @@ name: Deploy Vite React TS to GitHub Pages
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-
+      - uses: actions/configure-pages@v5
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: 'npm'
-
+          node-version: 24
+          cache: npm
       - name: Install dependencies
         run: npm ci
-
       - name: Build
-        run: npm run build
+        # VITE_ variables are public in the browser bundle. Only use a CyberSoft
+        # training token explicitly approved by its issuer for a public frontend.
         env:
-          VITE_API_URL: ${{ secrets.VITE_API_URL }}
-          VITE_TOKEN_CYBERSOFT: ${{ secrets.VITE_TOKEN_CYBERSOFT }}
-
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://airbnbnew.cybersoft.edu.vn/api' }}
+          VITE_TOKEN_CYBERSOFT: ${{ vars.VITE_TOKEN_CYBERSOFT }}
+        run: |
+          if [ -z "$VITE_TOKEN_CYBERSOFT" ]; then
+            echo "::error::Set the repository variable VITE_TOKEN_CYBERSOFT only with a course-issued token approved for public frontend use."
+            exit 1
+          fi
+          npm run build
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
-
       - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4

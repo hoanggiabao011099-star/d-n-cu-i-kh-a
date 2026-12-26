@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { toast, Toaster } from 'sonner'
 import './assets/css/main.css'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -29,7 +29,7 @@ onUnauthorized(() => {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <HashRouter>
       <Provider store={store}>
         <Routes>
           <Route element={<HomeTemplate />}>
@@ -55,6 +55,6 @@ createRoot(document.getElementById('root')!).render(
         </Routes>
         <Toaster position="top-center" richColors />
       </Provider>
-    </BrowserRouter>
+    </HashRouter>
   </StrictMode>,
 )
